@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Chocolate Day, Priyanka ❤️</title>
+    
+    <!-- প্রিমিয়াম ফন্ট ইমপোর্ট -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Cinzel:wght@600&family=Hind+Siliguri:wght@400;600&family=Great+Vibes&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- ১. প্রিমিয়াম রিসেট --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { 
+            height: 100%; width: 100%; 
+            background-color: #1a0f0a; /* ডার্ক চকোলেট কালার */
+            overflow: hidden; 
+            font-family: 'Hind Siliguri', sans-serif;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        /* --- ২. চকোলেট ব্যাকগ্রাউন্ড --- */
+        #choco-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #3e2723 0%, #1a0f0a 100%);
+            z-index: 0; overflow: hidden;
+        }
+        
+        .floating-item {
+            position: absolute; font-size: 25px;
+            animation: floatUp linear infinite;
+            opacity: 0.7; filter: drop-shadow(0 0 5px #d2691e);
+        }
+
+        /* --- ৩. স্ক্রিন ১: ওয়েলকাম (মেল্টিং হার্ট) --- */
+        #welcome-screen {
+            position: absolute; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 300; transition: opacity 1s ease;
+            background: rgba(20, 10, 5, 0.9);
+            backdrop-filter: blur(8px);
+        }
+
+        .choco-heart {
+            font-size: 100px; margin-bottom: 20px;
+            background: linear-gradient(135deg, #7b4397, #dc2430);
+            -webkit-background-clip: text; color: transparent;
+            filter: drop-shadow(0 0 15px #ff0055);
+            animation: heartbeat 1.5s infinite;
+            cursor: pointer;
+        }
+
+        .start-btn {
+            padding: 18px 50px;
+            font-family: 'Cinzel', serif;
+            font-size: 18px; color: #ffd700; /* গোল্ডেন */
+            background: linear-gradient(45deg, #3e2723, #5d4037);
+            border: 2px solid #ffd700;
+            border-radius: 50px;
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.4);
+            cursor: pointer;
+            text-transform: uppercase; letter-spacing: 3px;
+            animation: glowGold 2s infinite alternate;
+            position: relative; overflow: hidden;
+        }
+        
+        /* লিকুইড এফেক্ট */
+        .start-btn::before {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.4), transparent);
+            animation: shine 3s infinite;
+        }
+
+        /* --- ৪. স্ক্রিন ২: পোয়েম স্ক্রিন (টাইপরাইটার) --- */
+        #text-screen {
+            position: absolute; width: 100%; height: 100%;
+            display: none; justify-content: center; align-items: center;
+            z-index: 250; background: rgba(0,0,0,0.95);
+        }
+
+        .golden-text {
+            font-family: 'Hind Siliguri', sans-serif;
+            font-size: 2.2rem; text-align: center;
+            background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            -webkit-background-clip: text; color: transparent;
+            opacity: 0; transform: scale(0.8);
+            transition: all 1s ease;
+            padding: 20px;
+            line-height: 1.6;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        /* --- ৫. স্ক্রিন ৩: সিকিউরিটি (রয়্যাল লক) --- */
+        #security-screen {
+            position: absolute; width: 100%; height: 100%;
+            display: none; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 200; background: rgba(26, 15, 10, 0.95);
+            transition: opacity 1s;
+        }
+
+        .royal-card {
+            background: rgba(62, 39, 35, 0.6);
+            border: 2px solid #ffd700;
+            border-radius: 20px; padding: 40px;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.2);
+            text-align: center; width: 90%; max-width: 380px;
+            position: relative;
+        }
+
+        .title-sec {
+            font-family: 'Great Vibes', cursive; font-size: 2.5rem;
+            color: #ffd700; text-shadow: 0 0 10px #ffd700; margin-bottom: 25px;
+        }
+
+        .pass-input {
+            width: 100%; padding: 15px; border-radius: 10px;
+            background: rgba(0,0,0,0.5); border: 1px solid #d2691e;
+            color: #ffd700; font-family: 'Orbitron', sans-serif;
+            font-size: 22px; text-align: center; letter-spacing: 5px;
+            outline: none; margin-bottom: 25px;
+            transition: 0.3s;
+        }
+        .pass-input:focus { box-shadow: 0 0 20px #d2691e; border-color: #ffd700; }
+
+        .unlock-btn {
+            width: 100%; padding: 12px; border-radius: 30px; border: none;
+            background: linear-gradient(45deg, #d2691e, #ffd700);
+            color: #3e2723; font-family: 'Cinzel', serif; font-weight: bold;
+            cursor: pointer; box-shadow: 0 0 20px rgba(210, 105, 30, 0.5);
+            font-size: 16px; transition: transform 0.2s;
+        }
+        .unlock-btn:active { transform: scale(0.95); }
+
+        /* --- ৬. স্ক্রিন ৪: ভিডিও প্লেয়ার (চকোলেট & গোল্ড RGB) --- */
+        #video-container {
+            position: absolute; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 100; opacity: 0; pointer-events: none;
+            transition: opacity 1.5s; background: #000;
+        }
+
+        .rgb-choco {
+            position: relative; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+
+        .rgb-choco::before {
+            content: ''; position: absolute; width: 150%; height: 150%;
+            /* গোল্ডেন এবং চকোলেট কালার গ্রেডিয়েন্ট */
+            background: conic-gradient(
+                #ffd700, #8b4513, #d2691e, #ffcc00, 
+                #a0522d, #ffd700, #8b4513, #ffd700
+            );
+            animation: spin 4s linear infinite;
+            filter: blur(40px); opacity: 0.9;
+        }
+
+        .video-box {
+            position: absolute; inset: 5px;
+            background: #000; border-radius: 15px; overflow: hidden;
+            box-shadow: inset 0 0 80px rgba(62, 39, 35, 0.9);
+            z-index: 2;
+        }
+
+        iframe {
+            width: 100%; height: 100%; border: none;
+            position: absolute; top: 0; left: 0;
+            transform: scale(1.05); pointer-events: none;
+        }
+
+        /* --- অ্যানিমেশন --- */
+        @keyframes heartbeat { 0% { transform: scale(1); } 50% { transform: scale(1.2); } }
+        @keyframes floatUp { 
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; } 
+            20% { opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+        @keyframes glowGold { 0% { box-shadow: 0 0 10px #ffd700; } 100% { box-shadow: 0 0 30px #ffd700, 0 0 10px white; } }
+        @keyframes shine { 100% { left: 100%; } }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .shake { animation: shake 0.4s; border-color: red !important; }
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-10px);} 75% {transform: translateX(10px);} }
+
+    </style>
+</head>
+<body>
+
+    <!-- ১. ব্যাকগ্রাউন্ড এলিমেন্টস -->
+    <div id="choco-bg"></div>
+
+    <!-- ২. ওয়েলকাম স্ক্রিন -->
+    <div id="welcome-screen" onclick="startSystem()">
+        <div style="font-size: 80px; margin-bottom: 20px;">🍫</div>
+        <button class="start-btn" onclick="startSystem()">Taste the Love</button>
+    </div>
+
+    <!-- ৩. পোয়েম শো -->
+    <div id="text-screen">
+        <h1 class="golden-text" id="msg-text"></h1>
+    </div>
+
+    <!-- ৪. সিকিউরিটি -->
+    <div id="security-screen">
+        <div class="royal-card">
+            <div style="font-size:60px; margin-bottom:15px;">🎁</div>
+            <div class="title-sec">For My Sweetest Priyanka</div>
+            <input type="number" id="password" class="pass-input" placeholder="****" inputmode="numeric">
+            <button class="unlock-btn" onclick="checkPass()">UNWRAP GIFT</button>
+            <p id="error-msg" style="color:#ff4444; margin-top:15px; font-size:14px; font-weight:600;"></p>
+        </div>
+    </div>
+
+    <!-- ৫. ভিডিও -->
+    <div id="video-container">
+        <div class="rgb-choco">
+            <div class="video-box">
+                <div id="player"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================
+        // কনফিগারেশন
+        // ============================
+        const YOUTUBE_ID = "Gs8yar9YeNA"; // আপনার চকোলেট ডের ভিডিও আইডি
+        const PASSCODE = "9163010881";    // পাসওয়ার্ড
+        
+        // আপনার দেওয়া স্পেশাল ছন্দ
+        const poemLines = [
+            "প্রিয়তমা প্রিয়াঙ্কা...",
+            "ডেয়ারি মিল্কের সিল্কের মতো তোমার কোমল মন...",
+            "তোমায় ভেবেই কেটে যায় আমার সারাক্ষণ...",
+            "পৃথিবীর সব চকোলেট আজ ফিকে হয়ে যায়...",
+            "যখন প্রিয়াঙ্কা তুমি মিষ্টি করে তাকাও আমায় ❤️",
+            "কিটক্যাটের ক্রাঞ্চের মতো অটুট আমাদের বন্ধন...",
+            "তুমিই আমার হৃদয়ের একমাত্র স্পন্দন...",
+            "চকোলেটের চেয়েও মিষ্টি তোমার ওই হাসি...",
+            "প্রিয়াঙ্কা, তোমায় আমি বড্ড ভালোবাসি 🍫",
+            "পাসওয়ার্ড দিয়ে আমার ভালোবাসা গ্রহণ করো..."
+        ];
+
+        // ============================
+        // লজিক শুরু
+        // ============================
+        
+        // ১. ব্যাকগ্রাউন্ড ফ্লোটিং আইটেম
+        function createFloatingItems() {
+            const container = document.getElementById('choco-bg');
+            const items = ['🍫', '🍬', '❤️', '🧁', '🍪'];
+            setInterval(() => {
+                const item = document.createElement('div');
+                item.classList.add('floating-item');
+                item.innerText = items[Math.floor(Math.random() * items.length)];
+                item.style.left = Math.random() * 100 + 'vw';
+                item.style.animationDuration = Math.random() * 5 + 8 + 's'; // ধীর গতি
+                item.style.fontSize = Math.random() * 20 + 20 + 'px';
+                container.appendChild(item);
+                setTimeout(() => item.remove(), 13000);
+            }, 400);
+        }
+        createFloatingItems();
+
+        // ২. ইউটিউব এপিআই
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                videoId: YOUTUBE_ID,
+                playerVars: {
+                    'autoplay': 0, 'controls': 0, 'showinfo': 0, 'rel': 0, 
+                    'loop': 1, 'playlist': YOUTUBE_ID, 
+                    'playsinline': 1, 'modestbranding': 1, 'iv_load_policy': 3
+                }
+            });
+        }
+
+        // ৩. সিস্টেম শুরু
+        function startSystem() {
+            const welcome = document.getElementById('welcome-screen');
+            const textScreen = document.getElementById('text-screen');
+            
+            welcome.style.opacity = 0;
+            setTimeout(() => {
+                welcome.style.display = 'none';
+                textScreen.style.display = 'flex';
+                playPoem();
+            }, 1000);
+        }
+
+        // ৪. কবিতা এনিমেশন
+        function playPoem() {
+            let i = 0;
+            const textEl = document.getElementById('msg-text');
+            const textScreen = document.getElementById('text-screen');
+            const secScreen = document.getElementById('security-screen');
+
+            function nextLine() {
+                if (i < poemLines.length) {
+                    textEl.style.opacity = 0;
+                    textEl.style.transform = "scale(0.8)";
+                    
+                    setTimeout(() => {
+                        textEl.innerText = poemLines[i];
+                        textEl.style.opacity = 1;
+                        textEl.style.transform = "scale(1)";
+                        i++;
+                        // পড়ার জন্য সময় (লাইন বড় হলে বেশি সময়)
+                        let readTime = poemLines[i-1].length * 100; 
+                        if(readTime < 3000) readTime = 3000;
+                        
+                        setTimeout(nextLine, readTime); 
+                    }, 800);
+                } else {
+                    setTimeout(() => {
+                        textScreen.style.opacity = 0;
+                        setTimeout(() => {
+                            textScreen.style.display = 'none';
+                            secScreen.style.display = 'flex';
+                            setTimeout(() => secScreen.style.opacity = 1, 100);
+                        }, 1000);
+                    }, 1500);
+                }
+            }
+            nextLine();
+        }
+
+        // ৫. পাসওয়ার্ড ভেরিফিকেশন
+        function checkPass() {
+            const input = document.getElementById('password');
+            const error = document.getElementById('error-msg');
+            const secScreen = document.getElementById('security-screen');
+            const vidContainer = document.getElementById('video-container');
+
+            if (input.value === PASSCODE) {
+                input.blur();
+                
+                // আনলক এনিমেশন (চকোলেট র‍্যাপার খোলার মতো)
+                secScreen.style.transform = "scaleY(0)";
+                secScreen.style.transition = "transform 0.8s ease-in-out";
+                
+                setTimeout(() => {
+                    vidContainer.style.opacity = 1;
+                    vidContainer.style.pointerEvents = "auto";
+                    
+                    if (player) {
+                        player.unMute();
+                        player.setVolume(100);
+                        player.playVideo();
+                    }
+                }, 800);
+
+            } else {
+                error.innerText = "ভুল পাসওয়ার্ড! তুমি কি আমার মিষ্টি প্রিয়াঙ্কা নও? 🍫";
+                input.classList.add('shake');
+                input.value = "";
+                setTimeout(() => input.classList.remove('shake'), 400);
+            }
+        }
+
+    </script>
+</body>
+</html>

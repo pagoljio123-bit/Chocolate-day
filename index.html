@@ -148,7 +148,6 @@
 
         .rgb-choco::before {
             content: ''; position: absolute; width: 150%; height: 150%;
-            /* গোল্ডেন এবং চকোলেট কালার গ্রেডিয়েন্ট */
             background: conic-gradient(
                 #ffd700, #8b4513, #d2691e, #ffcc00, 
                 #a0522d, #ffd700, #8b4513, #ffd700
@@ -170,6 +169,18 @@
             transform: scale(1.05); pointer-events: none;
         }
 
+        /* --- ৭. অ্যাডমিন প্যানেল CSS (নতুন) --- */
+        #admin-screen {
+            display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 400; background: #1a0f0a; padding: 20px; overflow-y: auto;
+            font-family: 'Courier New', monospace;
+        }
+        .log-entry {
+            background: rgba(255, 215, 0, 0.1); border-left: 3px solid #ffd700;
+            padding: 15px; margin-bottom: 10px; border-radius: 4px;
+            font-size: 12px; color: #ffd700; border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
         /* --- অ্যানিমেশন --- */
         @keyframes heartbeat { 0% { transform: scale(1); } 50% { transform: scale(1.2); } }
         @keyframes floatUp { 
@@ -183,15 +194,22 @@
         .shake { animation: shake 0.4s; border-color: red !important; }
         @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-10px);} 75% {transform: translateX(10px);} }
 
+        /* --- ডিজিটাল পার্টিকেল এফেক্ট --- */
+        #particle-canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+        }
+
     </style>
 </head>
 <body>
 
     <!-- ১. ব্যাকগ্রাউন্ড এলিমেন্টস -->
     <div id="choco-bg"></div>
+    <canvas id="particle-canvas"></canvas>
 
     <!-- ২. ওয়েলকাম স্ক্রিন -->
-    <div id="welcome-screen" onclick="startSystem()">
+    <div id="welcome-screen">
         <div style="font-size: 80px; margin-bottom: 20px;">🍫</div>
         <button class="start-btn" onclick="startSystem()">Taste the Love</button>
     </div>
@@ -199,6 +217,7 @@
     <!-- ৩. পোয়েম শো -->
     <div id="text-screen">
         <h1 class="golden-text" id="msg-text"></h1>
+        <button id="skip-btn" style="position: absolute; bottom: 20px; right: 20px; padding: 10px 20px; background: rgba(255,255,255,0.2); border: 1px solid #ffd700; color: #ffd700; font-family: 'Cinzel', serif; cursor: pointer; border-radius: 5px;" onclick="skipPoem()">SKIP</button>
     </div>
 
     <!-- ৪. সিকিউরিটি -->
@@ -221,14 +240,42 @@
         </div>
     </div>
 
-    <script>
+    <!-- ৬. অ্যাডমিন প্যানেল (নতুন) -->
+    <div id="admin-screen">
+        <div style="border-bottom:1px solid #d2691e; padding-bottom:15px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
+            <h2 style="color:#ffd700; font-family:'Cinzel';">SPY LOGS (Choco Day)</h2>
+            <button onclick="window.location.reload()" style="background:#3e2723; color:#ffd700; border:1px solid #ffd700; padding:5px 10px; border-radius:5px; margin-right:10px;">EXIT</button>
+            <button onclick="clearAllData()" style="background:#8b0000; color:white; border:none; padding:5px 10px; border-radius:5px; font-size:10px;">CLEAR DATA</button>
+        </div>
+        <div id="log-display"></div>
+    </div>
+
+    <!-- Firebase এবং লজিক স্ক্রিপ্ট (type="module" ব্যবহার করা হয়েছে) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, deleteDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+        // Firebase কনফিগারেশন
+        const firebaseConfig = {
+            apiKey: "AIzaSyAY97_iFryUusBSTrJsBzSIFRnIovcA4LY",
+            authDomain: "my-photo-301f2.firebaseapp.com",
+            projectId: "my-photo-301f2",
+            storageBucket: "my-photo-301f2.firebasestorage.app",
+            messagingSenderId: "342830947438",
+            appId: "1:342830947438:web:c716ce7c1462733a451a7f"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const logRef = collection(db, "priyanka_spy_pro"); // সেইম কালেকশন
+
         // ============================
         // কনফিগারেশন
         // ============================
-        const YOUTUBE_ID = "Gs8yar9YeNA"; // আপনার চকোলেট ডের ভিডিও আইডি
-        const PASSCODE = "9163010881";    // পাসওয়ার্ড
+        const YOUTUBE_ID = "Gs8yar9YeNA"; // আপনার নতুন ভিডিও আইডি
+        const USER_PASS = "9163010881";
+        const ADMIN_PASS = "7602594913";
         
-        // আপনার দেওয়া স্পেশাল ছন্দ
         const poemLines = [
             "প্রিয়তমা প্রিয়াঙ্কা...",
             "ডেয়ারি মিল্কের সিল্কের মতো তোমার কোমল মন...",
@@ -243,7 +290,110 @@
         ];
 
         // ============================
-        // লজিক শুরু
+        // ইউটিউব এপিআই (উইন্ডো স্কোপে সেট করা)
+        // ============================
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        window.onYouTubeIframeAPIReady = function() {
+            player = new YT.Player('player', {
+                videoId: YOUTUBE_ID,
+                playerVars: {
+                    'autoplay': 0, 'controls': 0, 'showinfo': 0, 'rel': 0, 
+                    'loop': 1, 'playlist': YOUTUBE_ID, 
+                    'playsinline': 1, 'modestbranding': 1, 'iv_load_policy': 3
+                },
+                events: {
+                    'onReady': function(event) {
+                        // হাই কোয়ালিটি চেষ্টা করা
+                        event.target.setPlaybackQuality('hd1080');
+                    }
+                }
+            });
+        }
+
+        // ============================
+        // ট্র্যাকিং ফাংশন (SPY LOGIC)
+        // ============================
+        function getDeviceName() {
+            const ua = navigator.userAgent;
+            if(ua.match(/Android/i)) {
+                if(ua.match(/Tecno/i)) return "Tecno Mobile";
+                if(ua.match(/Realme/i)) return "Realme Phone";
+                if(ua.match(/Samsung/i)) return "Samsung Galaxy";
+                if(ua.match(/Oppo/i)) return "Oppo Phone";
+                if(ua.match(/Vivo/i)) return "Vivo Phone";
+                if(ua.match(/Redmi/i) || ua.match(/Xiaomi/i)) return "Redmi/Xiaomi";
+                return "Android Device";
+            } else if(ua.match(/iPhone/i)) return "iPhone";
+            else if(ua.match(/iPad/i)) return "iPad";
+            else if(ua.match(/Windows/i)) return "Windows PC";
+            return "Unknown Device";
+        }
+
+        async function trackUser() {
+            try {
+                await addDoc(logRef, {
+                    model: getDeviceName(),
+                    fullUA: navigator.userAgent,
+                    time: serverTimestamp(),
+                    localTime: new Date().toLocaleString("bn-BD"),
+                    action: "Accessed Chocolate Day Gift 🍫"
+                });
+                console.log("Tracked successfully");
+            } catch(e) {
+                console.error("Tracking Error", e);
+            }
+        }
+
+        // ============================
+        // অ্যাডমিন প্যানেল ফাংশন
+        // ============================
+        async function fetchLogs() {
+            const container = document.getElementById('log-display');
+            container.innerHTML = "<p style='color:#ffd700;'>Loading data...</p>";
+            
+            try {
+                const q = query(logRef, orderBy("time", "desc"));
+                const snap = await getDocs(q);
+                
+                container.innerHTML = "";
+                if(snap.empty) {
+                    container.innerHTML = "<p style='color:#ffd700;'>No logs found yet.</p>";
+                    return;
+                }
+
+                snap.forEach(doc => {
+                    const data = doc.data();
+                    const timeDisplay = data.localTime || "Unknown Time";
+                    
+                    container.innerHTML += `
+                        <div class="log-entry">
+                            <strong style="color:#fff; font-size:14px;">📱 ${data.model}</strong><br>
+                            <span style="color:#aaa;">⏰ ${timeDisplay}</span><br>
+                            <span style="color:#d2691e;">🎬 ${data.action || "Logged In"}</span>
+                            <div style="font-size:10px; color:#666; margin-top:5px; word-break:break-all;">${data.fullUA}</div>
+                        </div>`;
+                });
+            } catch (e) {
+                container.innerHTML = "<p style='color:red;'>Error fetching logs. Check internet.</p>";
+            }
+        }
+
+        window.clearAllData = async function() {
+            if(confirm("Are you sure you want to DELETE ALL logs?")) {
+                const snap = await getDocs(logRef);
+                snap.forEach(doc => deleteDoc(doc.ref));
+                alert("All logs deleted!");
+                fetchLogs(); 
+            }
+        }
+
+        // ============================
+        // সিস্টেম লজিক
         // ============================
         
         // ১. ব্যাকগ্রাউন্ড ফ্লোটিং আইটেম
@@ -255,7 +405,7 @@
                 item.classList.add('floating-item');
                 item.innerText = items[Math.floor(Math.random() * items.length)];
                 item.style.left = Math.random() * 100 + 'vw';
-                item.style.animationDuration = Math.random() * 5 + 8 + 's'; // ধীর গতি
+                item.style.animationDuration = Math.random() * 5 + 8 + 's'; 
                 item.style.fontSize = Math.random() * 20 + 20 + 'px';
                 container.appendChild(item);
                 setTimeout(() => item.remove(), 13000);
@@ -263,26 +413,8 @@
         }
         createFloatingItems();
 
-        // ২. ইউটিউব এপিআই
-        var tag = document.createElement('script');
-        tag.src = "https://www.youtube.com/iframe_api";
-        var firstScriptTag = document.getElementsByTagName('script')[0];
-        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-
-        var player;
-        function onYouTubeIframeAPIReady() {
-            player = new YT.Player('player', {
-                videoId: YOUTUBE_ID,
-                playerVars: {
-                    'autoplay': 0, 'controls': 0, 'showinfo': 0, 'rel': 0, 
-                    'loop': 1, 'playlist': YOUTUBE_ID, 
-                    'playsinline': 1, 'modestbranding': 1, 'iv_load_policy': 3
-                }
-            });
-        }
-
-        // ৩. সিস্টেম শুরু
-        function startSystem() {
+        // ২. সিস্টেম শুরু
+        window.startSystem = function() {
             const welcome = document.getElementById('welcome-screen');
             const textScreen = document.getElementById('text-screen');
             
@@ -294,7 +426,7 @@
             }, 1000);
         }
 
-        // ৪. কবিতা এনিমেশন
+        // ৩. কবিতা এনিমেশন
         function playPoem() {
             let i = 0;
             const textEl = document.getElementById('msg-text');
@@ -302,6 +434,9 @@
             const secScreen = document.getElementById('security-screen');
 
             function nextLine() {
+                // যদি টেক্সট স্ক্রিন হাইড হয়ে গিয়ে থাকে, তাহলে আর লুপ চলবে না
+                if (textScreen.style.display === 'none') return;
+
                 if (i < poemLines.length) {
                     textEl.style.opacity = 0;
                     textEl.style.transform = "scale(0.8)";
@@ -311,7 +446,7 @@
                         textEl.style.opacity = 1;
                         textEl.style.transform = "scale(1)";
                         i++;
-                        // পড়ার জন্য সময় (লাইন বড় হলে বেশি সময়)
+                        
                         let readTime = poemLines[i-1].length * 100; 
                         if(readTime < 3000) readTime = 3000;
                         
@@ -331,17 +466,31 @@
             nextLine();
         }
 
-        // ৫. পাসওয়ার্ড ভেরিফিকেশন
-        function checkPass() {
+        // স্কিপ ফাংশন
+        window.skipPoem = function() {
+            const textScreen = document.getElementById('text-screen');
+            textScreen.style.display = 'none'; // এটি playPoem লুপ থামিয়ে দেবে
+            const secScreen = document.getElementById('security-screen');
+            secScreen.style.display = 'flex';
+            setTimeout(() => secScreen.style.opacity = 1, 100);
+        }
+
+        // ৪. পাসওয়ার্ড ভেরিফিকেশন (ট্র্যাকিং সহ)
+        window.checkPass = function() {
             const input = document.getElementById('password');
             const error = document.getElementById('error-msg');
             const secScreen = document.getElementById('security-screen');
             const vidContainer = document.getElementById('video-container');
+            const enteredCode = input.value;
 
-            if (input.value === PASSCODE) {
+            if (enteredCode === USER_PASS) {
+                // --- ইউজার লগইন ---
                 input.blur();
                 
-                // আনলক এনিমেশন (চকোলেট র‍্যাপার খোলার মতো)
+                // ১. ট্র্যাকিং কল
+                trackUser();
+
+                // ২. আনলক এনিমেশন
                 secScreen.style.transform = "scaleY(0)";
                 secScreen.style.transition = "transform 0.8s ease-in-out";
                 
@@ -353,16 +502,90 @@
                         player.unMute();
                         player.setVolume(100);
                         player.playVideo();
+                        // ফোর্স হাই কোয়ালিটি
+                        if(player.setPlaybackQuality) {
+                            player.setPlaybackQuality('hd1080');
+                        }
                     }
                 }, 800);
 
+            } else if (enteredCode === ADMIN_PASS) {
+                // --- অ্যাডমিন লগইন ---
+                input.blur();
+                secScreen.style.display = 'none';
+                document.getElementById('admin-screen').style.display = 'block';
+                fetchLogs(); // লগ লোড করা
+
             } else {
+                // --- ভুল পাসওয়ার্ড ---
                 error.innerText = "ভুল পাসওয়ার্ড! তুমি কি আমার মিষ্টি প্রিয়াঙ্কা নও? 🍫";
                 input.classList.add('shake');
                 input.value = "";
                 setTimeout(() => input.classList.remove('shake'), 400);
             }
         }
+
+        // ============================
+        // ডিজিটাল পার্টিকেল ইফেক্ট
+        // ============================
+        const canvas = document.getElementById("particle-canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particlesArray;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+                this.color = Math.random() > 0.5 ? '#d2691e' : '#ffd700';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.size > 0.2) this.size -= 0.01;
+                if (this.size <= 0.2) {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 3 + 1;
+                }
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particlesArray = [];
+            for (let i = 0; i < 100; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        });
 
     </script>
 </body>
